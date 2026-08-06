@@ -11,6 +11,7 @@ from provenance_semiring import (
     JustificationRecord,
     Label,
     NogoodSet,
+    ProvenancePolynomial,
     SourceVariableId,
     SupportEvidence,
     SupportQuality,
@@ -104,11 +105,35 @@ class TestLabel:
         label = Label((_env("a"), _env("a", "b")))
         assert label.environments == (_env("a"),)
 
-    def test_eq_and_hash_on_environments(self) -> None:
+    def test_equivalent_environment_inputs_have_equal_polynomials(self) -> None:
         a = Label((_env("a"), _env("b")))
         b = Label((_env("b"), _env("a")))
         assert a == b
         assert hash(a) == hash(b)
+
+    @pytest.mark.parametrize(
+        "different_support",
+        [
+            ProvenancePolynomial.variable(_var("a"))
+            + ProvenancePolynomial.variable(_var("a")),
+            ProvenancePolynomial.variable(_var("a"))
+            * ProvenancePolynomial.variable(_var("a")),
+        ],
+        ids=["coefficient", "exponent"],
+    )
+    def test_eq_and_hash_use_exact_support_polynomial(
+        self,
+        different_support: ProvenancePolynomial,
+    ) -> None:
+        support = ProvenancePolynomial.variable(_var("a"))
+        label = Label(support=SupportEvidence(support, SupportQuality.EXACT))
+        different = Label(
+            support=SupportEvidence(different_support, SupportQuality.EXACT)
+        )
+
+        assert label.environments == different.environments
+        assert label != different
+        assert len({label, different}) == 2
 
     def test_support_polynomial_is_the_label(self) -> None:
         label = Label.from_variable(_var("a"))
