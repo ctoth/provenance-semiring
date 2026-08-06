@@ -12,7 +12,7 @@ antecedent labels).
 The label *is* the polynomial: there is no ``label_to_polynomial`` /
 ``polynomial_to_label`` round-trip. ``Label.support.polynomial`` is the
 polynomial and :meth:`Label.environments` projects it back to its squarefree
-supports; that projection is the canonical reading, not a parallel encoding.
+supports; that projection is the ATMS reading, not a parallel encoding.
 
 Nogoods are reused from :mod:`provenance_semiring.nogoods`: a
 :class:`NogoodSet` carries the minimal inconsistent environments as
@@ -135,10 +135,10 @@ def normalize_environments(
 class Label:
     """A minimal antichain of supporting environments, carried as a polynomial.
 
-    The label is its :class:`SupportEvidence`: each monomial of
-    ``support.polynomial`` is one environment, and the empty polynomial denotes
-    no support (an *out* datum). The empty environment (:meth:`empty`) denotes
-    unconditional support (an *in* datum that needs no assumptions).
+    The label's canonical identity is ``support.polynomial``. Each monomial is
+    one environment, and the empty polynomial denotes no support (an *out*
+    datum). The empty environment (:meth:`empty`) denotes unconditional support
+    (an *in* datum that needs no assumptions).
     """
 
     support: SupportEvidence
@@ -164,10 +164,10 @@ class Label:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Label):
             return NotImplemented
-        return self.environments == other.environments
+        return self.support.polynomial == other.support.polynomial
 
     def __hash__(self) -> int:
-        return hash(self.environments)
+        return hash(self.support.polynomial)
 
     @classmethod
     def empty(cls) -> Label:
