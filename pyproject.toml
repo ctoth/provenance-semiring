@@ -1,6 +1,6 @@
 [project]
 name = "provenance-semiring"
-version = "0.1.0"
+version = "0.2.0"
 description = "Green et al. (2007) provenance semirings: provenance polynomials, homomorphic evaluation, why-provenance, and nogood filtering"
 readme = "README.md"
 license = "MIT"

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- Minimal-witness why-provenance semiring: `MinimalWitnessBasis`, an immutable,
+  canonical antichain of witnesses (Buneman et al. 2001, Definition 7, p.325)
+  with closed `+` (union, then minimisation) and `*` (pairwise union, then
+  minimisation), `.zero()`, `.one()`, `.variable(id)` and `.from_witnesses(...)`.
+  It is absorptive (0-stable, Abo Khamis et al. 2021, p.25), so recursive
+  Datalog evaluation over it terminates (their Theorem 1.2, p.5).
+- `MinimalWitnessHomomorphism`: the `Homomorphism` from provenance polynomials
+  into `MinimalWitnessBasis`.
+- `why_provenance` and `normalize_why_supports` now share the single
+  minimisation in `provenance_semiring.witnesses`; their results are unchanged.
+
 ## 0.1.0
 
 Initial extraction from the propstore reference implementation.

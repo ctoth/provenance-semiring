@@ -3,7 +3,8 @@
 A pure, stdlib-only implementation of the positive provenance semiring N[X]:
 provenance polynomials over content-addressed source variables, the semiring
 operations, universal homomorphic evaluation, formal derivatives, why-provenance
-minimal supports (Buneman et al. 2001), nogood filtering, and a tropical
+minimal supports (Buneman et al. 2001) as a projection and as a closed
+absorptive semiring of minimal witnesses, nogood filtering, and a tropical
 min-plus cost projection.
 
 The algebra carries no provenance metadata of its own. Consumers attach their
@@ -43,14 +44,17 @@ from provenance_semiring.variables import (
     SourceVariableId,
     derive_source_variable_id,
 )
+from provenance_semiring.witnesses import MinimalWitnessBasis, MinimalWitnessHomomorphism
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "EnvironmentKey",
     "Homomorphism",
     "JustificationRecord",
     "Label",
+    "MinimalWitnessBasis",
+    "MinimalWitnessHomomorphism",
     "NogoodSet",
     "NogoodWitness",
     "PolynomialTerm",
