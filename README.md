@@ -96,6 +96,49 @@ for support in why_provenance(a * b, kind_of):
     print(support.variables_for("other"))
 ```
 
+## Minimal-witness semiring
+
+```python
+from provenance_semiring import (
+    MinimalWitnessBasis,
+    MinimalWitnessHomomorphism,
+    ProvenancePolynomial,
+    derive_source_variable_id,
+    evaluate,
+)
+
+a_id = derive_source_variable_id("claim", "doc-1", "h1")
+b_id = derive_source_variable_id("claim", "doc-2", "h2")
+x = MinimalWitnessBasis.variable(a_id)
+y = MinimalWitnessBasis.variable(b_id)
+
+assert x + x * y == x  # absorption: the larger witness {a, b} is dropped
+
+a = ProvenancePolynomial.variable(a_id)
+b = ProvenancePolynomial.variable(b_id)
+assert evaluate(a + a * b, MinimalWitnessHomomorphism()) == x
+```
+
+`MinimalWitnessBasis` is why-provenance as a closed semiring: a value is the
+minimal witness basis of Buneman et al. (2001, Definition 7), a set of witnesses
+(sets of source variables) in which no witness contains another. Values combine
+directly, without building a polynomial first:
+
+- `.zero()` is no witness; `.one()` is the empty witness (unconditional support).
+- `+` is union of the witnesses, then minimisation.
+- `*` is pairwise union of witnesses, then minimisation.
+
+The semiring is absorptive (`1 + a == 1`, `a + a * b == a`), which is the
+0-stable case of Abo Khamis et al. (2021): naive Datalog evaluation over it
+terminates in at most as many rounds as there are ground derived tuples, even on
+recursive programs whose full provenance polynomial would be infinite. It keeps
+less than the polynomial: no derivation counts, no exponents, and no non-minimal
+witnesses.
+
+`MinimalWitnessHomomorphism` implements the `Homomorphism` protocol, so
+`evaluate(poly, MinimalWitnessHomomorphism())` maps a polynomial into the
+semiring; its witnesses are those of `why_provenance(poly)`.
+
 ## Derivatives
 
 `partial_derivative(poly, variable)` is the formal derivative with respect to a

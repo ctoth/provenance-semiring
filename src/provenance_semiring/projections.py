@@ -19,6 +19,7 @@ from typing import DefaultDict
 from provenance_semiring.homomorphism import evaluate
 from provenance_semiring.polynomial import ProvenancePolynomial
 from provenance_semiring.variables import SourceVariableId
+from provenance_semiring.witnesses import MinimalWitnessBasis, minimal_witness_sets
 
 
 @dataclass(frozen=True)
@@ -91,13 +92,14 @@ def why_provenance(
     """
 
     classify = _as_classifier(kind_of)
+    basis = MinimalWitnessBasis.from_witnesses(term.squarefree_support() for term in poly.terms)
     supports: list[WhySupport] = []
-    for term in poly.terms:
+    for witness in basis.witnesses:
         grouped: DefaultDict[str, list[SourceVariableId]] = defaultdict(list)
-        for variable in term.squarefree_support():
+        for variable in witness:
             grouped[classify(variable)].append(variable)
         supports.append(WhySupport(tuple((tag, tuple(variables)) for tag, variables in grouped.items())))
-    return normalize_why_supports(supports)
+    return tuple(sorted(supports, key=_support_order))
 
 
 def _as_classifier(
@@ -111,14 +113,29 @@ def _as_classifier(
 
 
 def normalize_why_supports(supports: list[WhySupport]) -> tuple[WhySupport, ...]:
-    unique = {support.by_kind: support for support in supports}
-    ordered = sorted(unique.values(), key=lambda support: (support.size, support.by_kind))
-    minimal: list[WhySupport] = []
-    for candidate in ordered:
-        if any(existing.is_subsumed_by(candidate) for existing in minimal):
-            continue
-        minimal.append(candidate)
-    return tuple(minimal)
+    """Deduplicate ``supports`` and keep only the subset-minimal ones.
+
+    A support is read as its set of (kind tag, variable) pairs, the order that
+    :meth:`WhySupport.is_subsumed_by` tests, and minimised by
+    :func:`~provenance_semiring.witnesses.minimal_witness_sets`.
+    """
+
+    minimal = minimal_witness_sets(
+        frozenset((tag, variable) for tag, variables in support.by_kind for variable in variables)
+        for support in supports
+    )
+    return tuple(
+        sorted(
+            (WhySupport(tuple((tag, (variable,)) for tag, variable in pairs)) for pairs in minimal),
+            key=_support_order,
+        )
+    )
+
+
+def _support_order(
+    support: WhySupport,
+) -> tuple[int, tuple[tuple[str, tuple[SourceVariableId, ...]], ...]]:
+    return (support.size, support.by_kind)
 
 
 class _TropicalCostHomomorphism:
